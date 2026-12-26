@@ -1,72 +1,74 @@
+
 #pragma once
 
 #include <optional>
-#include <string>
 #include <string_view>
-
 #include <pl/Config.hpp>
 
 namespace fullcppmod {
 
-enum class DisplayMode {
-  Compact,
-  Detailed,
-  Debug,
-};
-
 struct ExampleConfig {
-  int version = 1;
-  bool showOverlay = true;
-  int opacity = 80;
-  double scale = 1.0;
-  DisplayMode mode = DisplayMode::Compact;
-  std::string accentColor = "#4AE0A0";
-};
+    int version = 1;
 
-inline constexpr int kMinOpacity = 0;
-inline constexpr int kMaxOpacity = 100;
-inline constexpr double kMinScale = 0.5;
-inline constexpr double kMaxScale = 2.0;
-inline constexpr std::string_view kModeMenuOptions = "Compact,Detailed,Debug";
+    bool entityOptimizer = false;
+    bool worldOptimizer = false;
+    bool smartVisibilityOptimizer = false;
+};
 
 } // namespace fullcppmod
 
 namespace pl::config {
 
-template <> struct Schema<fullcppmod::ExampleConfig> {
-  static constexpr std::string_view title = "Full C++ Lifecycle Mod Example";
-  static constexpr std::string_view description =
-      "Typed config shared by the C++ lifecycle mod and host schema generator.";
+template <>
+struct Schema<fullcppmod::ExampleConfig> {
+    static constexpr std::string_view title = "Levi Optimizer";
 
-  static constexpr FieldSchema field(std::string_view name) {
-    if (name == "version") {
-      return {"Version", "Config schema version managed by the mod.",
-              std::nullopt, std::nullopt, true};
+    static constexpr std::string_view description =
+        "Performance optimization settings for Minecraft.";
+
+    static constexpr FieldSchema field(std::string_view name) {
+        if (name == "version") {
+            return {
+                "Version",
+                "Configuration version.",
+                std::nullopt,
+                std::nullopt,
+                true
+            };
+        }
+
+        if (name == "entityOptimizer") {
+            return {
+                "Entity Optimizer",
+                "Optimize entity rendering workload.",
+                std::nullopt,
+                std::nullopt,
+                false
+            };
+        }
+
+        if (name == "worldOptimizer") {
+            return {
+                "World Optimizer",
+                "Optimize world and chunk-related workload.",
+                std::nullopt,
+                std::nullopt,
+                false
+            };
+        }
+
+        if (name == "smartVisibilityOptimizer") {
+            return {
+                "Smart Visibility Optimizer",
+                "Reduce unnecessary rendering of entities outside visible areas.",
+                std::nullopt,
+                std::nullopt,
+                false
+            };
+        }
+
+        return {};
     }
-    if (name == "showOverlay") {
-      return {"Show Overlay",
-              "Controls whether the example overlay should be shown.",
-              std::nullopt, std::nullopt, false};
-    }
-    if (name == "opacity") {
-      return {"Opacity", "Overlay opacity percentage.",
-              fullcppmod::kMinOpacity, fullcppmod::kMaxOpacity, false};
-    }
-    if (name == "scale") {
-      return {"Scale", "Overlay scale multiplier.", fullcppmod::kMinScale,
-              fullcppmod::kMaxScale, false};
-    }
-    if (name == "mode") {
-      return {"Display Mode", "Overlay detail level.", std::nullopt,
-              std::nullopt, false};
-    }
-    if (name == "accentColor") {
-      return {"Accent Color",
-              "Overlay accent color in #RRGGBB or #AARRGGBB form.",
-              std::nullopt, std::nullopt, false};
-    }
-    return {};
-  }
 };
 
 } // namespace pl::config
