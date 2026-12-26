@@ -1,0 +1,89 @@
+name: Build Levi Optimizer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build zip unzip
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
+        run: sdkmanager --install "ndk;27.2.12479018"
+
+      - name: Get Preloader SDK
+        run: |
+          mkdir -p app/src/main/cpp
+          git clone --depth 1 \
+            https://github.com/LiteLDev/preloader-android.git \
+            app/src/main/cpp/preloader
+
+      - name: Configure host config generator
+        run: |
+          cmake -S examples/full-cpp-mod \
+            -B build/host \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPRELOADER_ANDROID_ROOT="$GITHUB_WORKSPACE/app/src/main/cpp/preloader"
+
+      - name: Build config generator
+        run: cmake --build build/host --target full_cpp_mod_config_gen
+
+      - name: Configure Android ARM64
+        run: |
+          cmake -S examples/full-cpp-mod \
+            -B build/android \
+            -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.2.12479018/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a \
+            -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPRELOADER_ANDROID_ROOT="$GITHUB_WORKSPACE/app/src/main/cpp/preloader" \
+            -DLL_FULL_CPP_MOD_LINK_PRELOADER=ON
+
+      - name: Build native library
+        run: cmake --build build/android --target full_cpp_mod
+
+      - name: Package LeviPack
+        run: |
+          set -eux
+          DIST="$GITHUB_WORKSPACE/dist/arm64-v8a"
+          PACKAGE="$DIST/full-cpp-mod"
+          mkdir -p "$PACKAGE/config"
+
+          cp examples/full-cpp-mod/manifest.json "$PACKAGE/manifest.json"
+          cp build/android/out/arm64-v8a/libfull_cpp_mod.so "$PACKAGE/libfull_cpp_mod.so"
+          build/host/full_cpp_mod_config_gen "$PACKAGE"
+
+          (
+            cd "$PACKAGE"
+            zip -qr "$DIST/full-cpp-mod.levipack" .
+          )
+
+          test -s "$DIST/full-cpp-mod.levipack"
+          unzip -t "$DIST/full-cpp-mod.levipack"
+          unzip -l "$DIST/full-cpp-mod.levipack"
+
+      - name: Upload LeviPack artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Levi-Optimizer-ARM64
+          path: dist/arm64-v8a/full-cpp-mod.levipack
+          if-no-files-found: error
