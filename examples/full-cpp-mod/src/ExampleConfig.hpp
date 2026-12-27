@@ -1,7 +1,6 @@
 
 #pragma once
 
-#include <optional>
 #include <string_view>
 #include <pl/Config.hpp>
 
@@ -15,7 +14,7 @@ struct ExampleConfig {
     bool smartVisibilityOptimizer = false;
 };
 
-} // namespace fullcppmod
+}
 
 namespace pl::config {
 
@@ -24,7 +23,7 @@ struct Schema<fullcppmod::ExampleConfig> {
     static constexpr std::string_view title = "Levi Optimizer";
 
     static constexpr std::string_view description =
-        "Performance optimization settings for Minecraft.";
+        "Minecraft performance optimization settings.";
 
     static constexpr FieldSchema field(std::string_view name) {
         if (name == "version") {
@@ -40,7 +39,7 @@ struct Schema<fullcppmod::ExampleConfig> {
         if (name == "entityOptimizer") {
             return {
                 "Entity Optimizer",
-                "Optimize entity rendering workload.",
+                "Entity rendering optimization.",
                 std::nullopt,
                 std::nullopt,
                 false
@@ -50,7 +49,7 @@ struct Schema<fullcppmod::ExampleConfig> {
         if (name == "worldOptimizer") {
             return {
                 "World Optimizer",
-                "Optimize world and chunk-related workload.",
+                "World rendering optimization.",
                 std::nullopt,
                 std::nullopt,
                 false
@@ -60,7 +59,7 @@ struct Schema<fullcppmod::ExampleConfig> {
         if (name == "smartVisibilityOptimizer") {
             return {
                 "Smart Visibility Optimizer",
-                "Reduce unnecessary rendering of entities outside visible areas.",
+                "Visibility-based rendering optimization.",
                 std::nullopt,
                 std::nullopt,
                 false
@@ -71,4 +70,4 @@ struct Schema<fullcppmod::ExampleConfig> {
     }
 };
 
-} // namespace pl::config
+}
